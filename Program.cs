@@ -2,6 +2,7 @@
 
 using System.Net;
 using System.Text;
+using System.Text.Json;
 
 using HttpListener listener = new();
 
@@ -13,7 +14,7 @@ Console.WriteLine("Server is listening at http://localhost:8080");
 
 while(true)
 {
-    HttpListenerContext context = listener.GetContext();
+    HttpListenerContext context = await listener.GetContextAsync();
 
     HttpListenerRequest request = context.Request;
     HttpListenerResponse response = context.Response;
@@ -22,13 +23,23 @@ while(true)
 
     // respond to the client...
 
-    string message = "Hello from my C# server";
+    //string message = "Hello from my C# server";
 
-    byte[] buffer = Encoding.UTF8.GetBytes(message);
+    var data = new
+    {
+        id = 1,
+        userId = 1,
+        title = "Hello there",
+        body = "I am writing from my own server"
+    };
+
+    string json = JsonSerializer.Serialize(data);
+
+    byte[] buffer = Encoding.UTF8.GetBytes(json);
 
 
     response.StatusCode = 200;
-    response.ContentType = "text/plain; charset=utf-8";
+    response.ContentType = "application/json";
 
     if (request.HttpMethod != "HEAD")
     {
